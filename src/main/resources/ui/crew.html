@@ -40,6 +40,7 @@
   .ok { color: var(--ok); } .bad { color: var(--bad); } .muted { color: var(--muted); }
   code, pre { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; }
   pre { white-space: pre-wrap; word-break: break-word; margin: 6px 0 0; padding: 8px; background: rgba(127,127,127,.1); border-radius: 6px; max-height: 220px; overflow: auto; }
+  pre.reply { max-height: 480px; }
   details > summary { cursor: pointer; }
   #answer table { border-collapse: collapse; margin: 8px 0; width: 100%; }
   #answer th, #answer td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; font-size: 16px; }
@@ -195,12 +196,27 @@ function handle(name, d) {
   } else if (name === 'agentdone') {
     const l = l0(d);
     l.running = false; l.el.classList.add('done'); l.time.textContent = (d.millis / 1000).toFixed(1) + ' s';
-    if (d.output) { add(l, '<details><summary class="muted">reply</summary><pre>' + esc(d.output) + '</pre></details>'); }
+    if (d.output) { add(l, '<details><summary class="muted">reply</summary><pre class="reply">' + esc(pretty(d.output)) + '</pre></details>'); }
   } else if (name === 'agentfailed') {
     const l = l0(d);
     l.running = false; l.el.classList.add('failed'); l.time.textContent = 'failed';
     add(l, esc(d.error), 'bad');
   }
+}
+
+// Shows a model reply as indented JSON when it contains JSON (same cut as CrewText.sliceJson); anything else stays as it is.
+function pretty(text) {
+  let t = String(text).replace(/<think>[\s\S]*?<\/think>/g, '');
+  const cut = t.lastIndexOf('</think>');
+  if (cut >= 0) { t = t.slice(cut + 8); }
+  t = t.trim();
+  const a = t.indexOf('['), o = t.indexOf('{');
+  let start = -1, close = '';
+  if (a >= 0 && (o < 0 || a < o)) { start = a; close = ']'; } else if (o >= 0) { start = o; close = '}'; }
+  if (start < 0) { return text; }
+  const end = t.lastIndexOf(close);
+  if (end <= start) { return text; }
+  try { return JSON.stringify(JSON.parse(t.slice(start, end + 1)), null, 2); } catch (e) { return text; }
 }
 
 function l0(d) { return lane(d.agent); }

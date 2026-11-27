@@ -3,7 +3,7 @@
 Diagram for the slides: `dependency-doctor-flow.png` (transparent, 3840 x 2160) and the editable `dependency-doctor-flow.svg`.
 Diagram for the crew part (branch `multiple-agents`): `dependency-doctor-crew-flow.png` (transparent, 3840 x 2700) and the editable `dependency-doctor-crew-flow.svg`. The first diagram still describes the single agent view.
 What the model is told (system prompt, tool descriptions, JSON protocol): `PROMPTS.md`.
-Files in this folder: `sample-sbom.json`, `pom-screenshot.png`, `gradle-screenshot.png`, `pom.xml`, `build.gradle.kts`.
+Files in this folder: `sample-sbom.json`, `pom-screenshot.png`, `gradle-screenshot.png`, `pom.xml`, `build.gradle.kts`, and for the crew `pom-crew-clean.xml`.
 Start with `./start.sh` (Payara Micro Community 7.2026.9 or newer), open the page, and have these files ready on the desktop. All results come live from OSV.dev and Maven Central, so the exact lists can differ from run to run.
 
 | Step | What you do | What to point out |
@@ -23,6 +23,8 @@ Start with `./start.sh` (Payara Micro Community 7.2026.9 or newer), open the pag
 | B. The code has the last word | Expand a lane's notes (✎ in amber) | When a model says something the tool did not say (a made-up version, a wrong target), a note shows that code dropped or corrected it. Say it plainly: the workflow is Java, the models fill in steps. |
 | C. Reviewer loop | Watch the planner and reviewer lanes | The reviewer can send the plan back once. The table at the end is made by code, and the target versions are the tool's verdicts. |
 | D. Whole project | Drop `sample-sbom.json` | No scanner model is needed: the SBOM is read by code. 16 components become four inspector lanes. |
+| E. A clean run | Drop `pom-crew-clean.xml` | Eight dependencies, every version written out in the file. The scanner lane ends with a green note that all eight were verified against the text, and with the default `CREW_BATCH=4` you get exactly two inspector lanes working side by side. Nothing needs correcting: this is the run to show first. |
+| F. The check, on demand | Set `CREW_DEMO_INJECT=true` in `llm.env`, restart, drop `pom-crew-clean.xml` | The scanner lane shows an amber note `DEMO SWITCH, not the model`: two made-up entries were put into its list. Two more amber notes show code dropping them (a library that is not in the file, and a real dependency with the version 99.0.0). Say it plainly: these are injected, this is how the check behaves when a model slips. Switch it off again afterwards; `/api/status` shows `crewDemoInject`. |
 
 Rehearse once with `OLLAMA_NUM_PARALLEL=3` set; without it the inspectors wait for each other. A full run takes a few minutes on a 27B model, so start it, then talk over the lanes. Keep a screen recording as a fallback.
 

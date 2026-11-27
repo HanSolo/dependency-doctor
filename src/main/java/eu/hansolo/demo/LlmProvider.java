@@ -49,6 +49,15 @@ public class LlmProvider {
         return Math.max(0, Math.min(3, intSetting("CREW_REVIEW_ROUNDS", 1)));
     }
 
+    /**
+     * Demo switch ({@code CREW_DEMO_INJECT=true}, default off): the crew puts two made-up entries into the scanner's list on purpose, so that code visibly drops them.
+     * The scanner lane and the answer say that they were injected and not produced by the model.
+     */
+    public boolean crewDemoInject() {
+        String value = setting("CREW_DEMO_INJECT", "false").toLowerCase();
+        return value.equals("true") || value.equals("1") || value.equals("yes");
+    }
+
     /** {@code auto} (default): text questions go to the Jakarta Agentic AI agent, questions with an image to the native loop. {@code spec}: always the agent. {@code native}: always the native loop. */
     public String agentMode() {
         String mode = setting("AGENT_MODE", "auto").toLowerCase();

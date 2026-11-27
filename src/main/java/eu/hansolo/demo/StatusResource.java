@@ -35,7 +35,7 @@ public class StatusResource {
                               .add("provider", config.getOptionalValue("payara.agentic.llm.provider", String.class).orElse("not set"))
                               .add("model", config.getOptionalValue("payara.agentic.llm.model", String.class).orElse("not set"))
                               .build();
-        return Json.createObjectBuilder().add("agentMode", llms.agentMode()).add("specModel", spec).add("nativeModel", llms.describe()).add("specRuntime", runtime()).build();
+        return Json.createObjectBuilder().add("agentMode", llms.agentMode()).add("specModel", spec).add("nativeModel", llms.describe()).add("specRuntime", runtime()).add("crewDemoInject", llms.crewDemoInject()).build();
     }
 
     /** Why the Jakarta Agentic AI path does or does not start: is the API loadable, is the agent a bean, does anything observe the trigger event? */

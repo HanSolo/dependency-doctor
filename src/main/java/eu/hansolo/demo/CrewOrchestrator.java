@@ -182,10 +182,25 @@ public class CrewOrchestrator {
                 }
             }
         }
+        // Demo switch: two made-up entries, labeled as such everywhere, so that the check by code has something to drop even when the model does everything right.
+        List<CrewText.Dep> injected = new ArrayList<>();
+        if (llms.crewDemoInject()) {
+            injected.add(new CrewText.Dep("org.example:ghost-lib", "9.9.9"));
+            if (!candidates.isEmpty()) { injected.add(new CrewText.Dep(candidates.get(0).coordinates(), "99.0.0")); }
+            candidates.addAll(injected);
+            crew.note("scanner", "correct", "DEMO SWITCH, not the model: injected " + injected.stream().map(CrewText.Dep::line).collect(Collectors.joining(" and ")) + " into the list (CREW_DEMO_INJECT=true).");
+            run.notes.add("Demo switch CREW_DEMO_INJECT=true: " + injected.size() + " entries were added to the scanner's list on purpose, not by the model.");
+        }
         List<String> dropped = new ArrayList<>();
         List<CrewText.Dep> kept = CrewText.keepWritten(candidates, question, dropped);
-        for (String text : dropped) { crew.note("scanner", "correct", "Dropped by code: " + text); }
-        if (!dropped.isEmpty()) { run.notes.add("The scanner listed " + dropped.size() + (dropped.size() == 1 ? " entry that is" : " entries that are") + " not written in the text; code dropped " + (dropped.size() == 1 ? "it." : "them.")); }
+        int fakes = 0;
+        for (String text : dropped) {
+            boolean fake = injected.stream().anyMatch(dep -> text.startsWith(dep.line()));
+            if (fake) { fakes++; }
+            crew.note("scanner", "correct", "Dropped by code: " + text + (fake ? " (an injected entry)" : ""));
+        }
+        int real = dropped.size() - fakes;
+        if (real > 0) { run.notes.add("The scanner listed " + real + (real == 1 ? " entry that is" : " entries that are") + " not written in the text; code dropped " + (real == 1 ? "it." : "them.")); }
         if (!kept.isEmpty()) { crew.note("scanner", "check", kept.size() + " dependenc" + (kept.size() == 1 ? "y" : "ies") + " verified against the text: artifact and version are really written there."); }
         return limit(kept, run, crew, "scanner");
     }
