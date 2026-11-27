@@ -22,6 +22,37 @@ Requirements and caveats:
 - The spec path reads its model from MicroProfile Config (`payara.agentic.llm.*`, defaults in `microprofile-config.properties`); `start.sh` sets them from `llm.env`. The native path reads `llm.env` directly.
 - Not verified here: that Payara's runtime accepts an event fired from a worker thread, the exact coordinates and package names of the API, and whether Qwen's thinking output disturbs the JSON replies.
 
+## Multi-agent crew (branch `multiple-agents`)
+
+Open **http://localhost:8080/crew**. Instead of one agent that does everything, a crew of agents with their own system prompts and their own tools shares the same local model and the same MCP server. The workflow is fixed in Java (`CrewOrchestrator`); the models only fill in the steps, and code checks what they say. Agents never talk to each other, they only get the text the orchestrator hands them.
+
+| Step | Agent | Tools (of the MCP server) | What code checks |
+| --- | --- | --- | --- |
+| 1 | Scanner | none | every entry must be written in the file text (artifactId and version), otherwise it is dropped. For an SBOM the list is read by code, no model |
+| 2 | Inspector 1..N, **in parallel**, `CREW_BATCH` dependencies each (default 4) | `check_dependencies` | the facts are read from the tool result by code; where the model's JSON differs, the tool wins and the lane shows a note |
+| 3 | Security analyst, for the 4 most affected dependencies | `vulnerabilities` | severity must be one of critical, high, medium, low; ratings for dependencies nobody asked about are ignored |
+| 4 | Upgrade planner and reviewer, at most `CREW_REVIEW_ROUNDS` corrections (default 1) | none | the target version is always the tool's verdict; after the loop, code enforces the reviewer's rules on the final table |
+
+The flow diagram for the slides is `demo-files/dependency-doctor-crew-flow.svg` (and `.png`). The page shows one lane per agent (tool calls, notes by code, the raw reply) and the final table. Events come from `POST /api/crew/stream` (server-sent events, every event has an `agent` field). `/api/ask` and the single agent view are unchanged; switch back with `git checkout main`.
+
+### What happens on a click
+
+1. The page sends `POST /api/crew/stream` with `{"question": ...}` (after an SBOM upload the question starts with `SBOM id: <id>.`). `CrewResource` hands the work to the container's managed executor and returns; from then on everything arrives as server-sent events. Several agents run at the same time, so every event except `phase` carries the `agent` it belongs to, and the page uses it to pick the lane.
+2. `phase` "1 · Scanner", then `agentstart` for `scanner`. With an SBOM the scanner is plain code: one `agentdone` with the number of components and no model request. Otherwise the model is asked (`model` with the round), and `agentdone` carries its raw JSON reply. Then come `note` events: `correct` for every entry code dropped because it is not written in the text, `check` for the number that was verified. An unusable reply gets one more try (a `note`, then another `agentstart`).
+3. `phase` "2 · N inspectors check in parallel". N `agentstart` events arrive almost at once (`inspector-1` to `inspector-N`, `CREW_BATCH` dependencies each). Each lane then goes through `model` (round 1), `toolcall` `check_dependencies`, `toolresult`, `model` (round 2) and `agentdone`; the events of the lanes interleave. After `agentdone` come the `note` events: `check` if the model's JSON matched the tool result, `correct` for every difference (code used the tool). An inspector that fails sends `agentfailed`; the others carry on, and its dependencies are listed as not checked in the answer.
+4. `phase` "3 · Security analyst" and a lane `security`: `toolcall` `vulnerabilities` once per dependency (the four with the most findings), `agentdone`, then `note` events for ratings that code replaced or ignored. Without any vulnerability the phase says so and there is no lane.
+5. `phase` "4 · Planner and reviewer": lanes `planner` and `reviewer`, each with `agentstart`, `model` and `agentdone`; a `note` on the planner lane when code replaced a target version. If the reviewer rejects the plan, both lanes run again (at most `CREW_REVIEW_ROUNDS` times). After the loop code enforces the reviewer's rules on the final plan and reports every change as a `note` on the reviewer lane.
+6. The last event is `answer` (`answer` as markdown with the table and the bullet notes, `rounds`, `truncated`, `toolCalls`, `mode: "crew"`), or `error` if the run could not finish. If the browser goes away, the run stops before the next step.
+
+Notes:
+
+- Files: `CrewOrchestrator` (workflow), `CrewAgent` (one role: prompt, tools, round limit, on top of `AgentLoop`), `CrewPrompts`, `CrewText` (plain-Java checks), `FilteredToolBackend` (an agent only sees its tools), `CrewResource` (SSE), `ui/crew.html`. `Llm` got a variant of `complete` with its own system prompt per call; `AgentLoop` takes it as an optional constructor argument.
+- The crew uses the native tool-calling loop (`/v1/messages` with `tools`), not the draft Jakarta Agentic AI agent: roles with their own prompts and tool subsets are easier there, and the loop is already used for image questions. A crew run therefore does not depend on the Agentic AI runtime.
+- A run is about 8 to 15 model requests. The parallel inspectors only help if Ollama serves requests at the same time: set `OLLAMA_NUM_PARALLEL=3` (or more) before `ollama serve`, and check that the memory still fits (each parallel request needs its own context). Otherwise the lanes run side by side but the model answers one after the other.
+- Tool calls are serialised through one lock, because it is not known whether `McpClient` can be used from several threads. They are short compared to the model requests.
+- `CREW_BATCH` and `CREW_REVIEW_ROUNDS` are read like the other settings (environment, system property, `llm.env`). At most 24 dependencies are checked per run.
+- Not compiled against the real Jakarta and MCP libraries when it was written: the new classes were compiled and run against minimal stand-ins of the JSON-P, JAX-RS and MCP client APIs, with a scripted fake model server. First steps on your machine: `mvn clean package`, then `/crew` with the sample pom.xml. Not verified: that `/crew` does not clash with a path of `McpResource` (the page is a method of `UiResource`), that the managed executor serves four threads at once, and how Qwen answers with its thinking output (stripped by `CrewText.stripThinking`).
+
 ## Run (macOS)
 
 ```bash

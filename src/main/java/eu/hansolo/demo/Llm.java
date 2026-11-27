@@ -11,5 +11,10 @@ public interface Llm {
      * @param messages the conversation so far: {@code role} and {@code content} (a string or an array of blocks)
      * @return the content blocks of the model's reply: {@code text} and {@code tool_use} blocks
      */
-    JsonArray complete(JsonArray tools, JsonArray messages);
+    default JsonArray complete(final JsonArray tools, final JsonArray messages) {
+        return complete(Prompts.SYSTEM, tools, messages);
+    }
+
+    /** The same request with its own system prompt, so that agents with different roles can share one model. */
+    JsonArray complete(String system, JsonArray tools, JsonArray messages);
 }

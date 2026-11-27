@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dependency Doctor · Crew</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1b1f24; --muted:#5b6672; --line:#d9dee4; --accent:#0b6bcb; --ok:#1a7f37; --bad:#b42318; --warn:#9a6700; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#12161b; --card:#1b2129; --ink:#e8ecf1; --muted:#9aa7b4; --line:#2e3742; --accent:#5aa9ff; --ok:#4cc274; --bad:#ff7b72; --warn:#e3b341; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:18px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1400px; margin: 0 auto; padding: 24px 20px 64px; }
+  h1 { font-size: 28px; margin: 0 0 2px; }
+  .sub { color: var(--muted); margin: 0 0 20px; font-size: 16px; }
+  a { color: var(--accent); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+  textarea { width: 100%; min-height: 110px; resize: vertical; font: inherit; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: inherit; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; }
+  button, .file { font: inherit; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: inherit; padding: 8px 14px; cursor: pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  button:disabled { opacity: .5; cursor: default; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .chip { font-size: 15px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); cursor: pointer; }
+  .chip.attached { color: var(--ink); border-color: var(--accent); }
+  .drop { border: 2px dashed var(--line); }
+  .drop.over { border-color: var(--accent); }
+  #status { color: var(--muted); font-size: 16px; }
+  .lanes { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; margin-bottom: 16px; align-items: start; }
+  .phase { grid-column: 1 / -1; font-size: 15px; font-weight: 600; color: var(--muted); border-bottom: 1px solid var(--line); padding: 6px 2px 2px; margin-top: 6px; }
+  .lane { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; border-top: 4px solid var(--accent); }
+  .lane.done { border-top-color: var(--ok); }
+  .lane.failed { border-top-color: var(--bad); }
+  .lane h3 { margin: 0; font-size: 18px; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+  .lane .id { color: var(--muted); font-size: 14px; font-weight: 400; font-family: ui-monospace, Menlo, Consolas, monospace; }
+  .lane .time { color: var(--muted); font-size: 14px; font-weight: 400; white-space: nowrap; }
+  .log { margin-top: 8px; font-size: 15px; }
+  .log > div { padding: 3px 0; border-top: 1px solid var(--line); }
+  .log > div:first-child { border-top: 0; }
+  .note.check { color: var(--ok); } .note.correct { color: var(--warn); }
+  .ok { color: var(--ok); } .bad { color: var(--bad); } .muted { color: var(--muted); }
+  code, pre { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; }
+  pre { white-space: pre-wrap; word-break: break-word; margin: 6px 0 0; padding: 8px; background: rgba(127,127,127,.1); border-radius: 6px; max-height: 220px; overflow: auto; }
+  details > summary { cursor: pointer; }
+  #answer table { border-collapse: collapse; margin: 8px 0; width: 100%; }
+  #answer th, #answer td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; font-size: 16px; }
+  #answer th { background: rgba(127,127,127,.12); }
+  #answer p, #answer ul { margin: 8px 0; }
+  .meta { color: var(--muted); font-size: 14px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Dependency Doctor · Crew</h1>
+  <p class="sub">Several agents, one local model, one MCP server. Java decides the workflow; code checks what the models say. <a href="/">Single agent view</a></p>
+
+  <div class="card drop" id="drop">
+    <textarea id="question" placeholder="Drop a pom.xml, a build.gradle(.kts) or a CycloneDX SBOM (.json) here, or type dependencies, e.g. org.apache.logging.log4j:log4j-core 2.14.1"></textarea>
+    <div class="chips" id="attachments"></div>
+    <div class="row">
+      <button class="primary" id="ask">Ask the crew</button>
+      <label class="file">Attach file<input type="file" id="file" accept=".json,.xml,.gradle,.kts,.toml,.txt" hidden></label>
+      <span id="status"></span>
+    </div>
+    <div class="chips">
+      <span class="chip" data-q="Check org.apache.logging.log4j:log4j-core 2.14.1, com.fasterxml.jackson.core:jackson-databind 2.9.8, org.yaml:snakeyaml 1.26 and com.google.code.gson:gson 2.11.0. Which versions should I use instead?">four dependencies</span>
+    </div>
+  </div>
+
+  <div class="lanes" id="lanes"></div>
+
+  <div class="card" id="result" hidden>
+    <div id="answer"></div>
+    <div class="meta" id="meta"></div>
+  </div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+let sbom = null;
+let timer = null;
+const lanes = {};      // agent id -> {el, log, time, started, pending}
+let runStart = 0;
+
+function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function inline(s) { return esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>'); }
+
+// A very small markdown subset: tables, bullet lists, bold, inline code.
+function md(src) {
+  const lines = src.split('\n'), out = [], row = /^\s*\|.*\|\s*$/, sep = /^\s*\|[\s:|-]+\|\s*$/, bullet = /^\s*[-*] /;
+  const cells = r => r.trim().replace(/^\||\|$/g, '').split('|').map(c => inline(c.trim()));
+  let i = 0;
+  while (i < lines.length) {
+    const l = lines[i];
+    if (row.test(l) && i + 1 < lines.length && sep.test(lines[i + 1])) {
+      const head = cells(l); i += 2; const rows = [];
+      while (i < lines.length && row.test(lines[i])) { rows.push(cells(lines[i])); i++; }
+      out.push('<table><thead><tr>' + head.map(c => '<th>' + c + '</th>').join('') + '</tr></thead><tbody>' +
+               rows.map(r => '<tr>' + r.map(c => '<td>' + c + '</td>').join('') + '</tr>').join('') + '</tbody></table>');
+    } else if (bullet.test(l)) {
+      const items = [];
+      while (i < lines.length && bullet.test(lines[i])) { items.push('<li>' + inline(lines[i].replace(bullet, '')) + '</li>'); i++; }
+      out.push('<ul>' + items.join('') + '</ul>');
+    } else if (l.trim() === '') { i++; }
+    else { out.push('<p>' + inline(l) + '</p>'); i++; }
+  }
+  return out.join('');
+}
+
+function renderAttachments() {
+  const box = $('attachments'); box.innerHTML = '';
+  if (sbom) {
+    const c = document.createElement('span'); c.className = 'chip attached'; c.style.cursor = 'pointer';
+    c.textContent = 'SBOM ' + sbom.id + ' (' + sbom.components + ' components) ✕';
+    c.onclick = () => { sbom = null; renderAttachments(); };
+    box.appendChild(c);
+  }
+}
+
+async function attach(file) {
+  const status = $('status');
+  try {
+    if (file.name.toLowerCase().endsWith('.json')) {
+      status.textContent = 'Uploading SBOM …';
+      const response = await fetch('/api/sbom', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: await file.text() });
+      const body = await response.json();
+      if (!response.ok) { throw new Error(body.error || ('HTTP ' + response.status)); }
+      sbom = { id: body.id, components: body.components };
+      if (!$('question').value.trim()) { $('question').value = 'Audit this SBOM and tell me what to upgrade first.'; }
+    } else {
+      const text = await file.text();
+      if (text.length > 30000) { throw new Error('the file is too large to paste (' + text.length + ' characters). Create an SBOM for the whole project instead.'); }
+      const name = file.name.toLowerCase();
+      const kind = /\.(gradle|kts)$/.test(name) ? 'Gradle build file' : /\.toml$/.test(name) ? 'Gradle version catalog' : name.endsWith('.xml') ? 'Maven pom.xml' : 'file';
+      const hint = 'Check the dependencies in this ' + kind + '. Use only the versions that are written in it.';
+      const current = $('question').value.trim();
+      $('question').value = (current ? current : hint) + '\n\n--- ' + file.name + ' ---\n' + text;
+    }
+    status.textContent = '';
+  } catch (e) { status.textContent = 'Could not attach ' + file.name + ': ' + e.message; }
+  renderAttachments();
+}
+
+// ---- lanes ----
+function lane(id, role) {
+  if (lanes[id]) { return lanes[id]; }
+  const el = document.createElement('div');
+  el.className = 'lane';
+  el.innerHTML = '<h3><span class="title"></span><span class="time"></span></h3><div class="id"></div><div class="log"></div>';
+  el.querySelector('.title').textContent = role || id;
+  el.querySelector('.id').textContent = id;
+  $('lanes').appendChild(el);
+  return lanes[id] = { el, log: el.querySelector('.log'), time: el.querySelector('.time'), started: Date.now(), pending: null, role: role || id, running: true };
+}
+
+function add(l, html, cls) {
+  const d = document.createElement('div');
+  if (cls) { d.className = cls; }
+  d.innerHTML = html;
+  l.log.appendChild(d);
+  return d;
+}
+
+function tick() {
+  Object.values(lanes).forEach(l => { if (l.running) { l.time.textContent = ((Date.now() - l.started) / 1000).toFixed(0) + ' s …'; } });
+  $('status').textContent = Math.round((Date.now() - runStart) / 1000) + ' s';
+}
+
+function handle(name, d) {
+  if (name === 'phase') {
+    const p = document.createElement('div'); p.className = 'phase'; p.textContent = d.title; $('lanes').appendChild(p);
+  } else if (name === 'agentstart') {
+    const l = lane(d.agent, d.role);
+    l.started = Date.now(); l.running = true; l.el.classList.remove('done', 'failed'); l.role = d.role;
+    l.el.querySelector('.title').textContent = d.role;
+    add(l, '<details><summary class="muted">task</summary><pre>' + esc(d.task) + '</pre></details>');
+  } else if (name === 'model') {
+    add(l0(d), '<span class="muted">model request ' + d.round + ' …</span>');
+  } else if (name === 'toolcall') {
+    const l = l0(d);
+    const args = JSON.stringify(d.arguments);
+    l.pending = add(l, '<details open><summary>⏳ <strong>' + esc(d.name) + '</strong> <code>' + esc(args.length > 80 ? args.slice(0, 80) + '…' : args) + '</code></summary><pre></pre></details>');
+    l.pending.dataset.start = Date.now();
+  } else if (name === 'toolresult') {
+    const l = l0(d);
+    if (l.pending) {
+      const ms = Date.now() - Number(l.pending.dataset.start);
+      const s = l.pending.querySelector('summary');
+      s.innerHTML = s.innerHTML.replace('⏳', '<span class="' + (d.isError ? 'bad' : 'ok') + '">' + (d.isError ? 'error' : 'ok') + '</span>') + ' <span class="muted">' + ms + ' ms</span>';
+      l.pending.querySelector('pre').textContent = d.result;
+      l.pending.querySelector('details').open = false;
+      l.pending = null;
+    }
+  } else if (name === 'note') {
+    add(l0(d), (d.kind === 'check' ? '✓ ' : '✎ ') + esc(d.text), 'note ' + d.kind);
+  } else if (name === 'agentdone') {
+    const l = l0(d);
+    l.running = false; l.el.classList.add('done'); l.time.textContent = (d.millis / 1000).toFixed(1) + ' s';
+    if (d.output) { add(l, '<details><summary class="muted">reply</summary><pre>' + esc(d.output) + '</pre></details>'); }
+  } else if (name === 'agentfailed') {
+    const l = l0(d);
+    l.running = false; l.el.classList.add('failed'); l.time.textContent = 'failed';
+    add(l, esc(d.error), 'bad');
+  }
+}
+
+function l0(d) { return lane(d.agent); }
+
+async function ask() {
+  let question = $('question').value.trim();
+  if (!question) { return; }
+  if (sbom) { question = 'SBOM id: ' + sbom.id + '. ' + question; }
+  $('ask').disabled = true;
+  $('lanes').innerHTML = ''; Object.keys(lanes).forEach(k => delete lanes[k]);
+  $('result').hidden = true;
+  runStart = Date.now();
+  timer = setInterval(tick, 500);
+  try {
+    const response = await fetch('/api/crew/stream', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'text/event-stream' }, body: JSON.stringify({ question }) });
+    if (!response.ok || !response.body) { throw new Error('HTTP ' + response.status); }
+    const reader = response.body.getReader(), decoder = new TextDecoder();
+    let buffer = '', finished = false;
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) { break; }
+      buffer += decoder.decode(value, { stream: true }).replace(/\r\n/g, '\n');
+      let end;
+      while ((end = buffer.indexOf('\n\n')) >= 0) {
+        const raw = buffer.slice(0, end); buffer = buffer.slice(end + 2);
+        let name = 'message'; const data = [];
+        raw.split('\n').forEach(line => {
+          if (line.startsWith('event:')) { name = line.slice(6).trim(); }
+          else if (line.startsWith('data:')) { data.push(line.slice(5).replace(/^ /, '')); }
+        });
+        if (!data.length) { continue; }
+        const payload = JSON.parse(data.join('\n'));
+        if (name === 'answer') { showAnswer(payload); finished = true; }
+        else if (name === 'error') { showError(payload.error); finished = true; }
+        else { handle(name, payload); }
+      }
+    }
+    if (!finished) { throw new Error('The connection closed before the answer arrived.'); }
+  } catch (e) {
+    showError(e.message);
+  } finally {
+    clearInterval(timer); tick(); Object.values(lanes).forEach(l => { l.running = false; });
+    $('status').textContent = ''; $('ask').disabled = false;
+  }
+}
+
+function showAnswer(a) {
+  $('result').hidden = false;
+  $('answer').innerHTML = md(a.answer || '(no answer)');
+  const calls = (a.toolCalls || []).length;
+  $('meta').textContent = ((Date.now() - runStart) / 1000).toFixed(1) + ' s · ' + a.rounds + ' model requests · ' + calls + ' MCP tool calls' + (a.truncated ? ' · an agent stopped at the round limit' : '');
+}
+
+function showError(message) {
+  $('result').hidden = false;
+  $('answer').innerHTML = '<p class="bad">Error: ' + esc(message) + '</p>';
+  $('meta').textContent = '';
+}
+
+$('ask').onclick = ask;
+$('question').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { ask(); } });
+$('file').onchange = e => { if (e.target.files[0]) { attach(e.target.files[0]); e.target.value = ''; } };
+document.querySelectorAll('.chip[data-q]').forEach(c => c.onclick = () => { $('question').value = c.dataset.q; });
+const drop = $('drop');
+['dragenter', 'dragover'].forEach(n => drop.addEventListener(n, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(n => drop.addEventListener(n, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => { if (e.dataTransfer.files[0]) { attach(e.dataTransfer.files[0]); } });
+</script>
+</body>
+</html>

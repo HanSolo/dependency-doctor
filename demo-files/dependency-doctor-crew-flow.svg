@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1350" viewBox="0 0 1920 1350">
+<defs><marker id="head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7a8794"/></marker></defs>
+<rect x="380" y="22" width="1160" height="64" rx="32" fill="#1f2a37" stroke="#ffffff" stroke-opacity="0.7" stroke-width="1.5"/>
+<text x="960" y="63" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="30" font-weight="700" fill="#ffffff" text-anchor="middle">Dependency Doctor crew: what happens when you click Ask the crew</text>
+<rect x="30" y="190" width="300" height="1040" rx="16" fill="#e8f1fc" stroke="#2f6fb5" stroke-width="3"/>
+<text x="52" y="228" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="24" font-weight="700" fill="#1b1f24" text-anchor="start">Browser  /crew</text>
+<text x="52" y="292" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="18" font-weight="400" fill="#1b1f24" text-anchor="start">Drop or type:</text>
+<text x="52" y="318" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="18" font-weight="400" fill="#1b1f24" text-anchor="start">  • pom.xml</text>
+<text x="52" y="344" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="18" font-weight="400" fill="#1b1f24" text-anchor="start">  • build.gradle(.kts)</text>
+<text x="52" y="370" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="18" font-weight="400" fill="#1b1f24" text-anchor="start">  • CycloneDX SBOM (.json)</text>
+<text x="52" y="422" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="18" font-weight="400" fill="#1b1f24" text-anchor="start">Live view:</text>
+<text x="52" y="448" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="18" font-weight="400" fill="#1b1f24" text-anchor="start">  • one lane per agent</text>
+<text x="52" y="474" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="18" font-weight="400" fill="#1b1f24" text-anchor="start">  • tool calls in each lane</text>
+<text x="52" y="500" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="18" font-weight="400" fill="#1b1f24" text-anchor="start">  • notes where code</text>
+<text x="52" y="526" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="18" font-weight="400" fill="#1b1f24" text-anchor="start">    corrected a model</text>
+<text x="52" y="552" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="18" font-weight="400" fill="#1b1f24" text-anchor="start">  • answer as a table</text>
+<rect x="520" y="120" width="940" height="1150" rx="16" fill="#f4f5f7" stroke="#6b7a8c" stroke-width="3" stroke-dasharray="10 8"/>
+<text x="550" y="160" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="24" font-weight="700" fill="#1b1f24" text-anchor="start">Payara Micro 7  ·  Jakarta EE 11  ·  one WAR</text>
+<rect x="590" y="190" width="300" height="100" rx="16" fill="#e3f3e8" stroke="#2e7d4f" stroke-width="3"/>
+<text x="612" y="228" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="24" font-weight="700" fill="#1b1f24" text-anchor="start">CrewResource</text>
+<text x="612" y="258" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="17" font-weight="400" fill="#1b1f24" text-anchor="start">JAX-RS · server-sent events</text>
+<text x="612" y="280" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="17" font-weight="400" fill="#1b1f24" text-anchor="start">POST /api/crew/stream</text>
+<rect x="930" y="190" width="490" height="100" rx="16" fill="#e3f3e8" stroke="#2e7d4f" stroke-width="3"/>
+<text x="952" y="228" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="24" font-weight="700" fill="#1b1f24" text-anchor="start">CrewOrchestrator</text>
+<text x="952" y="258" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="16" font-weight="400" fill="#1b1f24" text-anchor="start">fixed workflow in Java · agents never talk</text>
+<text x="952" y="280" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="16" font-weight="400" fill="#1b1f24" text-anchor="start">to each other, they only get text from it</text>
+<line x1="890" y1="240" x2="930" y2="240" stroke="#7a8794" stroke-width="4" marker-end="url(#head)"/>
+<rect x="590" y="340" width="830" height="100" rx="16" fill="#dff3f1" stroke="#1b8a80" stroke-width="4"/>
+<text x="612" y="376" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="24" font-weight="700" fill="#1b1f24" text-anchor="start">1  Scanner</text>
+<text x="612" y="408" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="16" font-weight="400" fill="#1b1f24" text-anchor="start">no tools · own system prompt</text>
+<text x="612" y="432" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="16" font-weight="400" fill="#1b1f24" text-anchor="start">SBOM: read by code, no model</text>
+<rect x="1000" y="352" width="408" height="76" rx="12" fill="#f7f3cf" stroke="#8f8a1f" stroke-width="2.5"/>
+<text x="1018" y="376" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="17" font-weight="700" fill="#1b1f24" text-anchor="start">Code checks</text>
+<text x="1018" y="398" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="15" font-weight="400" fill="#1b1f24" text-anchor="start">drops every entry that is not written</text>
+<text x="1018" y="418" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="15" font-weight="400" fill="#1b1f24" text-anchor="start">in the file text (artifact and version)</text>
+<rect x="590" y="470" width="830" height="200" rx="16" fill="#dff3f1" stroke="#1b8a80" stroke-width="4"/>
+<text x="612" y="506" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="24" font-weight="700" fill="#1b1f24" text-anchor="start">2  Inspectors, in parallel</text>
+<rect x="1000" y="482" width="408" height="176" rx="12" fill="#f7f3cf" stroke="#8f8a1f" stroke-width="2.5"/>
+<text x="1018" y="506" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="17" font-weight="700" fill="#1b1f24" text-anchor="start">Code checks</text>
+<text x="1018" y="528" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="15" font-weight="400" fill="#1b1f24" text-anchor="start">reads the facts from the tool text</text>
+<text x="1018" y="548" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="15" font-weight="400" fill="#1b1f24" text-anchor="start">the tool beats the model's JSON</text>
+<text x="1018" y="568" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="15" font-weight="400" fill="#1b1f24" text-anchor="start">a lane note shows each difference</text>
+<rect x="606" y="522" width="370" height="36" rx="10" fill="#ffffff" stroke="#1b8a80" stroke-width="2"/>
+<text x="622" y="546" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="15" font-weight="500" fill="#1b1f24" text-anchor="start">inspector-1 · check_dependencies</text>
+<rect x="606" y="566" width="370" height="36" rx="10" fill="#ffffff" stroke="#1b8a80" stroke-width="2"/>
+<text x="622" y="590" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="15" font-weight="500" fill="#1b1f24" text-anchor="start">inspector-2 · check_dependencies</text>
+<rect x="606" y="610" width="370" height="36" rx="10" fill="#ffffff" stroke="#1b8a80" stroke-width="2"/>
+<text x="622" y="634" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="15" font-weight="500" fill="#1b1f24" text-anchor="start">inspector-N · batch of 4 each</text>
+<rect x="590" y="700" width="830" height="100" rx="16" fill="#dff3f1" stroke="#1b8a80" stroke-width="4"/>
+<text x="612" y="736" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="24" font-weight="700" fill="#1b1f24" text-anchor="start">3  Security analyst</text>
+<text x="612" y="768" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="16" font-weight="400" fill="#1b1f24" text-anchor="start">tool: vulnerabilities</text>
+<text x="612" y="792" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="16" font-weight="400" fill="#1b1f24" text-anchor="start">for the 4 most affected</text>
+<rect x="1000" y="712" width="408" height="76" rx="12" fill="#f7f3cf" stroke="#8f8a1f" stroke-width="2.5"/>
+<text x="1018" y="736" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="17" font-weight="700" fill="#1b1f24" text-anchor="start">Code checks</text>
+<text x="1018" y="758" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="15" font-weight="400" fill="#1b1f24" text-anchor="start">severity must be critical, high,</text>
+<text x="1018" y="778" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="15" font-weight="400" fill="#1b1f24" text-anchor="start">medium or low, else code fixes it</text>
+<rect x="590" y="830" width="830" height="130" rx="16" fill="#dff3f1" stroke="#1b8a80" stroke-width="4"/>
+<text x="612" y="866" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="24" font-weight="700" fill="#1b1f24" text-anchor="start">4  Planner and reviewer</text>
+<text x="612" y="898" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="16" font-weight="400" fill="#1b1f24" text-anchor="start">no tools · the reviewer may send</text>
+<text x="612" y="922" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="16" font-weight="400" fill="#1b1f24" text-anchor="start">the plan back once</text>
+<rect x="1000" y="842" width="408" height="106" rx="12" fill="#f7f3cf" stroke="#8f8a1f" stroke-width="2.5"/>
+<text x="1018" y="866" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="17" font-weight="700" fill="#1b1f24" text-anchor="start">Code checks</text>
+<text x="1018" y="888" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="15" font-weight="400" fill="#1b1f24" text-anchor="start">target version = the tool's verdict</text>
+<text x="1018" y="908" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="15" font-weight="400" fill="#1b1f24" text-anchor="start">reviewer's rules enforced by code</text>
+<text x="1018" y="928" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="15" font-weight="400" fill="#1b1f24" text-anchor="start">the final table is built by code</text>
+<line x1="1175" y1="290" x2="1175" y2="340" stroke="#7a8794" stroke-width="4" marker-end="url(#head)"/>
+<line x1="800" y1="440" x2="800" y2="470" stroke="#7a8794" stroke-width="4" marker-end="url(#head)"/>
+<line x1="800" y1="670" x2="800" y2="700" stroke="#7a8794" stroke-width="4" marker-end="url(#head)"/>
+<line x1="800" y1="800" x2="800" y2="830" stroke="#7a8794" stroke-width="4" marker-end="url(#head)"/>
+<circle cx="1175" cy="315" r="17" fill="#1f2a37" stroke="#ffffff" stroke-width="2.5"/>
+<text x="1175" y="321.5" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<polyline points="590,570 560,570 560,1030 590,1030" fill="none" stroke="#7a8794" stroke-width="4" stroke-linejoin="round" marker-end="url(#head)"/>
+<line x1="590" y1="750" x2="560" y2="750" stroke="#7a8794" stroke-width="4"/>
+<polyline points="590,1070 540,1070 540,590 590,590" fill="none" stroke="#7a8794" stroke-width="4" stroke-linejoin="round" stroke-dasharray="12 9" marker-end="url(#head)"/>
+<line x1="540" y1="770" x2="590" y2="770" stroke="#7a8794" stroke-width="4" stroke-dasharray="12 9" marker-end="url(#head)"/>
+<circle cx="560" cy="930" r="17" fill="#1f2a37" stroke="#ffffff" stroke-width="2.5"/>
+<text x="560" y="936.5" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">5</text>
+<line x1="1420" y1="390" x2="1440" y2="390" stroke="#7a8794" stroke-width="4"/>
+<line x1="1420" y1="570" x2="1440" y2="570" stroke="#7a8794" stroke-width="4"/>
+<line x1="1420" y1="750" x2="1440" y2="750" stroke="#7a8794" stroke-width="4"/>
+<line x1="1420" y1="895" x2="1440" y2="895" stroke="#7a8794" stroke-width="4"/>
+<line x1="1440" y1="390" x2="1440" y2="895" stroke="#7a8794" stroke-width="4"/>
+<rect x="1600" y="380" width="290" height="300" rx="16" fill="#ece4fa" stroke="#6d3fc0" stroke-width="3"/>
+<text x="1622" y="418" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="24" font-weight="700" fill="#1b1f24" text-anchor="start">Ollama (local)</text>
+<text x="1622" y="448" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="16" font-weight="400" fill="#1b1f24" text-anchor="start">Qwen 3.8 27B</text>
+<text x="1622" y="470" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="16" font-weight="400" fill="#1b1f24" text-anchor="start">answers every agent's request</text>
+<text x="1622" y="492" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="16" font-weight="400" fill="#1b1f24" text-anchor="start"></text>
+<text x="1622" y="514" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="16" font-weight="400" fill="#1b1f24" text-anchor="start">OLLAMA_NUM_PARALLEL=3</text>
+<text x="1622" y="536" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="16" font-weight="400" fill="#1b1f24" text-anchor="start">lets the inspectors run</text>
+<text x="1622" y="558" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="16" font-weight="400" fill="#1b1f24" text-anchor="start">at the same time</text>
+<line x1="1440" y1="480" x2="1600" y2="480" stroke="#7a8794" stroke-width="4" marker-end="url(#head)"/>
+<line x1="1600" y1="600" x2="1440" y2="600" stroke="#7a8794" stroke-width="4" stroke-dasharray="12 9" marker-end="url(#head)"/>
+<rect x="1451.1" y="435" width="137.8" height="30" rx="15" fill="#1f2a37" stroke="#ffffff" stroke-opacity="0.7" stroke-width="1.5"/>
+<text x="1520" y="455.5" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="14" font-weight="500" fill="#ffffff" text-anchor="middle">prompt + tools</text>
+<rect x="1443.3" y="615" width="153.4" height="30" rx="15" fill="#1f2a37" stroke="#ffffff" stroke-opacity="0.7" stroke-width="1.5"/>
+<text x="1520" y="635.5" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="14" font-weight="500" fill="#ffffff" text-anchor="middle">reply / tool_use</text>
+<circle cx="1470" cy="480" r="17" fill="#1f2a37" stroke="#ffffff" stroke-width="2.5"/>
+<text x="1470" y="486.5" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+<circle cx="1570" cy="600" r="17" fill="#1f2a37" stroke="#ffffff" stroke-width="2.5"/>
+<text x="1570" y="606.5" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+<rect x="590" y="990" width="280" height="110" rx="16" fill="#e3f3e8" stroke="#2e7d4f" stroke-width="3"/>
+<text x="612" y="1028" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="24" font-weight="700" fill="#1b1f24" text-anchor="start">MCP client</text>
+<text x="612" y="1058" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="16" font-weight="400" fill="#1b1f24" text-anchor="start">FilteredToolBackend: each</text>
+<text x="612" y="1080" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="16" font-weight="400" fill="#1b1f24" text-anchor="start">agent sees only its tools</text>
+<rect x="590" y="1135" width="280" height="90" rx="16" fill="#e3f3e8" stroke="#2e7d4f" stroke-width="3"/>
+<text x="612" y="1173" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="24" font-weight="700" fill="#1b1f24" text-anchor="start">SbomStore</text>
+<text x="612" y="1203" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="17" font-weight="400" fill="#1b1f24" text-anchor="start">keeps uploaded SBOMs</text>
+<rect x="930" y="990" width="490" height="265" rx="16" fill="#fff1d6" stroke="#c77700" stroke-width="3"/>
+<text x="952" y="1028" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="24" font-weight="700" fill="#1b1f24" text-anchor="start">MCP server /mcp</text>
+<text x="952" y="1052" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="15" font-weight="400" fill="#1b1f24" text-anchor="start">mcp-jakarta · spec 2026-07-28</text>
+<rect x="946" y="1066" width="458" height="36" rx="10" fill="#ffffff" stroke="#c77700" stroke-width="2"/>
+<text x="960" y="1090" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="15" font-weight="500" fill="#1b1f24" text-anchor="start">check_dependencies</text>
+<text x="1390" y="1090" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="14" font-weight="500" fill="#8a5200" text-anchor="end">inspectors</text>
+<rect x="946" y="1108" width="458" height="36" rx="10" fill="#ffffff" stroke="#c77700" stroke-width="2"/>
+<text x="960" y="1132" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="15" font-weight="500" fill="#1b1f24" text-anchor="start">vulnerabilities</text>
+<text x="1390" y="1132" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="14" font-weight="500" fill="#8a5200" text-anchor="end">security analyst</text>
+<rect x="946" y="1150" width="458" height="36" rx="10" fill="#ffffff" stroke="#c77700" stroke-width="2"/>
+<text x="960" y="1174" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="15" font-weight="500" fill="#1b1f24" text-anchor="start">audit_sbom(id)</text>
+<rect x="946" y="1192" width="458" height="36" rx="10" fill="#ffffff" stroke="#c77700" stroke-width="2"/>
+<text x="960" y="1216" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="15" font-weight="500" fill="#1b1f24" text-anchor="start">latest_version(coordinates, current)</text>
+<text x="952" y="1246" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="14" font-weight="400" fill="#1b1f24" text-anchor="start">plain @McpTool methods on a CDI bean</text>
+<line x1="870" y1="1030" x2="930" y2="1030" stroke="#7a8794" stroke-width="4" marker-end="url(#head)"/>
+<line x1="930" y1="1180" x2="870" y2="1180" stroke="#7a8794" stroke-width="4" marker-end="url(#head)"/>
+<rect x="1600" y="990" width="290" height="130" rx="16" fill="#fde6e4" stroke="#b3392f" stroke-width="3"/>
+<text x="1622" y="1028" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="24" font-weight="700" fill="#1b1f24" text-anchor="start">OSV.dev</text>
+<text x="1622" y="1058" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="16" font-weight="400" fill="#1b1f24" text-anchor="start">known vulnerabilities</text>
+<text x="1622" y="1080" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="16" font-weight="400" fill="#1b1f24" text-anchor="start">public API, no key</text>
+<rect x="1600" y="1140" width="290" height="100" rx="16" fill="#fde6e4" stroke="#b3392f" stroke-width="3"/>
+<text x="1622" y="1178" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="24" font-weight="700" fill="#1b1f24" text-anchor="start">Maven Central</text>
+<text x="1622" y="1208" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="16" font-weight="400" fill="#1b1f24" text-anchor="start">version lists, stable only</text>
+<line x1="1420" y1="1055" x2="1600" y2="1055" stroke="#7a8794" stroke-width="4" marker-end="url(#head)"/>
+<line x1="1420" y1="1190" x2="1600" y2="1190" stroke="#7a8794" stroke-width="4" marker-end="url(#head)"/>
+<rect x="1476.4" y="1010" width="67.2" height="30" rx="15" fill="#1f2a37" stroke="#ffffff" stroke-opacity="0.7" stroke-width="1.5"/>
+<text x="1510" y="1030.5" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="14" font-weight="500" fill="#ffffff" text-anchor="middle">HTTPS</text>
+<circle cx="1440" cy="1055" r="17" fill="#1f2a37" stroke="#ffffff" stroke-width="2.5"/>
+<text x="1440" y="1061.5" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">6</text>
+<line x1="330" y1="240" x2="590" y2="240" stroke="#7a8794" stroke-width="4" marker-end="url(#head)"/>
+<rect x="351.9" y="197" width="216.2" height="30" rx="15" fill="#1f2a37" stroke="#ffffff" stroke-opacity="0.7" stroke-width="1.5"/>
+<text x="460" y="217.5" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="16" font-weight="500" fill="#ffffff" text-anchor="middle">POST /api/crew/stream</text>
+<circle cx="354" cy="240" r="17" fill="#1f2a37" stroke="#ffffff" stroke-width="2.5"/>
+<text x="354" y="246.5" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<line x1="590" y1="272" x2="330" y2="272" stroke="#7a8794" stroke-width="4" stroke-dasharray="12 9" marker-end="url(#head)"/>
+<rect x="311.6" y="290" width="296.8" height="30" rx="15" fill="#1f2a37" stroke="#ffffff" stroke-opacity="0.7" stroke-width="1.5"/>
+<text x="460" y="310.5" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="16" font-weight="500" fill="#ffffff" text-anchor="middle">SSE events, one lane per agent</text>
+<circle cx="566" cy="272" r="17" fill="#1f2a37" stroke="#ffffff" stroke-width="2.5"/>
+<text x="566" y="278.5" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="19" font-weight="700" fill="#ffffff" text-anchor="middle">7</text>
+<line x1="330" y1="1180" x2="590" y2="1180" stroke="#7a8794" stroke-width="4" marker-end="url(#head)"/>
+<rect x="383.3" y="1137" width="153.4" height="30" rx="15" fill="#1f2a37" stroke="#ffffff" stroke-opacity="0.7" stroke-width="1.5"/>
+<text x="460" y="1157.5" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="16" font-weight="500" fill="#ffffff" text-anchor="middle">POST /api/sbom</text>
+<rect x="206" y="1285" width="1509" height="44" rx="22" fill="#1f2a37" stroke="#ffffff" stroke-opacity="0.7" stroke-width="1.5"/>
+<text x="960" y="1313" font-family="Inter, 'DejaVu Sans', sans-serif" font-size="15" font-weight="500" fill="#ffffff" text-anchor="middle">Steps 3 to 6 repeat inside every agent until it can answer. Code, not the model, decides versions and builds the table. Only OSV.dev and Maven Central are on the internet.</text>
+</svg>

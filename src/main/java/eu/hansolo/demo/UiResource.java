@@ -22,7 +22,19 @@ public class UiResource {
     @GET
     @Produces("text/html;charset=UTF-8")
     public Response index() throws IOException {
-        try (InputStream in = UiResource.class.getResourceAsStream("/ui/index.html")) {
+        return page("/ui/index.html");
+    }
+
+    /** The multi-agent view at {@code /crew}: one lane per agent. */
+    @GET
+    @Path("crew")
+    @Produces("text/html;charset=UTF-8")
+    public Response crew() throws IOException {
+        return page("/ui/crew.html");
+    }
+
+    private static Response page(final String resource) throws IOException {
+        try (InputStream in = UiResource.class.getResourceAsStream(resource)) {
             if (in == null) { return Response.status(404).build(); }
             return Response.ok(new String(in.readAllBytes(), StandardCharsets.UTF_8)).header("Cache-Control", "no-cache").build();
         }

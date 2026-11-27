@@ -17,7 +17,6 @@ import java.time.Duration;
 
 /** The Anthropic Messages API over {@link HttpClient} and JSON-P, without a vendor SDK. One request per call, no streaming. Any server that speaks the same API works, for example a local Ollama. */
 public final class AnthropicLlm implements Llm {
-    private static final String SYSTEM = Prompts.SYSTEM;
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
     private final URI        endpoint;
     private final String     apiKey;
@@ -34,8 +33,8 @@ public final class AnthropicLlm implements Llm {
     }
 
 
-    @Override public JsonArray complete(final JsonArray tools, final JsonArray messages) {
-        var body = Json.createObjectBuilder().add("model", model).add("max_tokens", maxTokens).add("system", SYSTEM).add("messages", messages);
+    @Override public JsonArray complete(final String system, final JsonArray tools, final JsonArray messages) {
+        var body = Json.createObjectBuilder().add("model", model).add("max_tokens", maxTokens).add("system", system).add("messages", messages);
         if (!tools.isEmpty()) { body.add("tools", tools); }
         HttpRequest request = HttpRequest.newBuilder(endpoint).timeout(Duration.ofSeconds(300)).header("content-type", "application/json").header("x-api-key", apiKey).header("anthropic-version", "2023-06-01").POST(HttpRequest.BodyPublishers.ofString(body.build().toString())).build();
         try {

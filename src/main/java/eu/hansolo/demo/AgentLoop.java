@@ -15,12 +15,19 @@ public final class AgentLoop {
     private final Llm         llm;
     private final ToolBackend backend;
     private final int         maxRounds;
+    private final String      system;
 
 
     public AgentLoop(final Llm llm, final ToolBackend backend, final int maxRounds) {
+        this(llm, backend, maxRounds, Prompts.SYSTEM);
+    }
+
+    /** @param system the system prompt of this agent; the crew gives every role its own */
+    public AgentLoop(final Llm llm, final ToolBackend backend, final int maxRounds, final String system) {
         this.llm       = llm;
         this.backend   = backend;
         this.maxRounds = maxRounds;
+        this.system    = system;
     }
 
 
@@ -63,7 +70,7 @@ public final class AgentLoop {
         for (int round = 1; round <= maxRounds; round++) {
             if (!listener.continueRunning()) { return new Answer("Stopped: the client is gone.", round - 1, true, calls, null); }
             listener.onModelRequest(round);
-            JsonArray reply = llm.complete(tools, Json.createArrayBuilder(messages).build());
+            JsonArray reply = llm.complete(system, tools, Json.createArrayBuilder(messages).build());
             messages.add(Json.createObjectBuilder().add("role", "assistant").add("content", reply).build());
             JsonArrayBuilder results = Json.createArrayBuilder();
             boolean          asked   = false;

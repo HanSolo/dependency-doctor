@@ -13,6 +13,6 @@ import java.util.Set;
 public class DemoApplication extends Application {
 
     @Override public Set<Class<?>> getClasses() {
-        return Set.of(McpResource.class, ProtectedResourceMetadataResource.class, AskResource.class, SbomResource.class, StatusResource.class, UiResource.class);
+        return Set.of(McpResource.class, ProtectedResourceMetadataResource.class, AskResource.class, CrewResource.class, SbomResource.class, StatusResource.class, UiResource.class);
     }
 }

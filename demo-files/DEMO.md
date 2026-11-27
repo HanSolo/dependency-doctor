@@ -1,6 +1,7 @@
 # Demo script (about 8 minutes)
 
 Diagram for the slides: `dependency-doctor-flow.png` (transparent, 3840 x 2160) and the editable `dependency-doctor-flow.svg`.
+Diagram for the crew part (branch `multiple-agents`): `dependency-doctor-crew-flow.png` (transparent, 3840 x 2700) and the editable `dependency-doctor-crew-flow.svg`. The first diagram still describes the single agent view.
 What the model is told (system prompt, tool descriptions, JSON protocol): `PROMPTS.md`.
 Files in this folder: `sample-sbom.json`, `pom-screenshot.png`, `gradle-screenshot.png`, `pom.xml`, `build.gradle.kts`.
 Start with `./start.sh` (Payara Micro Community 7.2026.9 or newer), open the page, and have these files ready on the desktop. All results come live from OSV.dev and Maven Central, so the exact lists can differ from run to run.
@@ -13,6 +14,17 @@ Start with `./start.sh` (Payara Micro Community 7.2026.9 or newer), open the pag
 | 4. A Gradle file | Drop `build.gradle.kts`, or its screenshot `gradle-screenshot.png` | Same tools, different build tool. The model reads `group:artifact:version` notation. A version that comes from a variable or a version catalog (`libs.xxx`) is not visible in the file, and the question text tells the model to say so instead of guessing. |
 | 5. Whole project | Drop `sample-sbom.json` (a CycloneDX file, 16 components), then Ask: "Audit this SBOM and tell me the three most urgent upgrades" | One call to `audit_sbom` checks all components in batches. The model never sees the whole file. For a real project, create it with `mvn org.cyclonedx:cyclonedx-maven-plugin:makeAggregateBom -DoutputFormat=json` (all modules) or the Gradle CycloneDX plugin. |
 | 6. Optional: offline | Switch Wi-Fi off and ask something about the SBOM | The model and the MCP server are local; the OSV lookup fails with a visible error row, and the model has to say so. A good moment to talk about error handling in tools (`ToolExecutionException`). |
+
+## Optional: the crew (branch `multiple-agents`, page `/crew`, about 4 minutes)
+
+| Step | What you do | What to point out |
+| --- | --- | --- |
+| A. Four dependencies | Click the chip **four dependencies** | One lane per agent appears. The scanner lists the dependencies, then **several inspector lanes run at the same time**, each with its own `check_dependencies` call to the same MCP server. |
+| B. The code has the last word | Expand a lane's notes (✎ in amber) | When a model says something the tool did not say (a made-up version, a wrong target), a note shows that code dropped or corrected it. Say it plainly: the workflow is Java, the models fill in steps. |
+| C. Reviewer loop | Watch the planner and reviewer lanes | The reviewer can send the plan back once. The table at the end is made by code, and the target versions are the tool's verdicts. |
+| D. Whole project | Drop `sample-sbom.json` | No scanner model is needed: the SBOM is read by code. 16 components become four inspector lanes. |
+
+Rehearse once with `OLLAMA_NUM_PARALLEL=3` set; without it the inspectors wait for each other. A full run takes a few minutes on a 27B model, so start it, then talk over the lanes. Keep a screen recording as a fallback.
 
 ## What to expect (not verified, check once before the talk)
 

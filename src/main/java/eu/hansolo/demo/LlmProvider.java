@@ -39,6 +39,16 @@ public class LlmProvider {
         return intSetting("AGENT_MAX_ROUNDS", 8);
     }
 
+    /** Dependencies per inspector agent in the crew ({@code CREW_BATCH}, default 4). Each batch gets its own agent, and the batches run side by side. */
+    public int crewBatchSize() {
+        return Math.max(1, Math.min(30, intSetting("CREW_BATCH", 4)));
+    }
+
+    /** How often the reviewer may send the plan back to the planner ({@code CREW_REVIEW_ROUNDS}, default 1). */
+    public int crewReviewRounds() {
+        return Math.max(0, Math.min(3, intSetting("CREW_REVIEW_ROUNDS", 1)));
+    }
+
     /** {@code auto} (default): text questions go to the Jakarta Agentic AI agent, questions with an image to the native loop. {@code spec}: always the agent. {@code native}: always the native loop. */
     public String agentMode() {
         String mode = setting("AGENT_MODE", "auto").toLowerCase();

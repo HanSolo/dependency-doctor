@@ -90,3 +90,7 @@ The rule behind the table: if the answer can be computed, compute it in the tool
 - [Certain] Qwen's thinking output counts against `LLM_MAX_TOKENS` (default 4096) in the native path.
 - [Likely] The JSON-in-text protocol is the weaker path. If a question gets an answer without tool rows, look at the model's raw reply in `server.log` first.
 - [Guessing] The prompt wording is tuned for Qwen 3.8 27B on one case (gson). Another model may need different wording.
+
+## The crew (branch `multiple-agents`)
+
+The crew at `/crew` uses five more system prompts, one per role, in `CrewPrompts.java`: scanner, inspector, security analyst, planner and reviewer. Each role answers with one JSON object, and code (`CrewText`, `CrewOrchestrator`) checks it: the scanner's entries must be written in the file text, the inspector's numbers are compared with the tool result read by code, the planner's target version is replaced by the tool's verdict, and the final table is made by code. The tool descriptions (layer 2 above) are the same; each role only sees the tools that its prompt names (`FilteredToolBackend`).
