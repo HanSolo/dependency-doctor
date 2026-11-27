@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dependency Doctor</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1b1f24; --muted:#5b6672; --line:#d9dee4; --accent:#0b6bcb; --ok:#1a7f37; --bad:#b42318; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#12161b; --card:#1b2129; --ink:#e8ecf1; --muted:#9aa7b4; --line:#2e3742; --accent:#5aa9ff; --ok:#4cc274; --bad:#ff7b72; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:18px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 24px 20px 64px; }
+  h1 { font-size: 28px; margin: 0 0 2px; }
+  .sub { color: var(--muted); margin: 0 0 20px; font-size: 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+  textarea { width: 100%; min-height: 120px; resize: vertical; font: inherit; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: inherit; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; }
+  button, .file { font: inherit; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: inherit; padding: 8px 14px; cursor: pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  button:disabled { opacity: .5; cursor: default; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .chip { font-size: 15px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); cursor: pointer; }
+  .chip.attached { color: var(--ink); border-color: var(--accent); cursor: default; }
+  .drop { border: 2px dashed var(--line); }
+  .drop.over { border-color: var(--accent); }
+  #status { color: var(--muted); font-size: 16px; }
+  #answer table { border-collapse: collapse; margin: 8px 0; width: 100%; }
+  #answer th, #answer td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; font-size: 16px; }
+  #answer th { background: rgba(127,127,127,.12); }
+  #answer p, #answer ul { margin: 8px 0; }
+  code, pre { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 14px; }
+  pre { white-space: pre-wrap; word-break: break-word; margin: 6px 0 0; padding: 8px; background: rgba(127,127,127,.1); border-radius: 6px; max-height: 260px; overflow: auto; }
+  details { border-top: 1px solid var(--line); padding: 8px 0; }
+  summary { cursor: pointer; font-size: 16px; }
+  .ok { color: var(--ok); } .bad { color: var(--bad); }
+  img.thumb { height: 28px; vertical-align: middle; border-radius: 4px; margin-right: 6px; }
+  .meta { color: var(--muted); font-size: 14px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Dependency Doctor</h1>
+  <p class="sub">Jakarta EE 11 on Payara Micro &middot; its own MCP server and client &middot; a local model decides which tools to call</p>
+
+  <div class="card drop" id="drop">
+    <textarea id="question" placeholder="Ask about dependencies, e.g. Check org.apache.logging.log4j:log4j-core 2.14.1&#10;Or drop a CycloneDX SBOM (.json), a screenshot (image), a pom.xml or a build.gradle(.kts) here."></textarea>
+    <div class="chips" id="attachments"></div>
+    <div class="row">
+      <button class="primary" id="ask">Ask</button>
+      <label class="file">Attach file<input type="file" id="file" accept=".json,.xml,.gradle,.kts,.toml,.txt,image/*" hidden></label>
+      <span id="status"></span>
+    </div>
+    <div class="chips">
+      <span class="chip" data-q="Check org.apache.logging.log4j:log4j-core 2.14.1 and com.fasterxml.jackson.core:jackson-databind 2.9.8. Which versions should I use instead?">log4j + jackson</span>
+      <span class="chip" data-q="Is org.springframework:spring-core 5.3.0 affected by known vulnerabilities, and what is the latest version?">spring-core</span>
+    </div>
+  </div>
+
+  <div class="card" id="result" hidden>
+    <div class="meta" id="mode" style="margin:0 0 8px"></div>
+    <div id="answer"></div>
+    <div class="meta" id="meta"></div>
+    <div id="calls"></div>
+  </div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+let sbom = null;    // {id, components, name}
+let image = null;   // {data, type, name, url}
+let timer = null;
+
+function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function inline(s) { return esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>'); }
+
+// A very small markdown subset: headings, tables, bullet lists, bold, inline code.
+function md(src) {
+  const lines = src.split('\n'), out = [], row = /^\s*\|.*\|\s*$/, sep = /^\s*\|[\s:|-]+\|\s*$/, bullet = /^\s*[-*] /;
+  const cells = r => r.trim().replace(/^\||\|$/g, '').split('|').map(c => inline(c.trim()));
+  let i = 0;
+  while (i < lines.length) {
+    const l = lines[i];
+    if (row.test(l) && i + 1 < lines.length && sep.test(lines[i + 1])) {
+      const head = cells(l); i += 2; const rows = [];
+      while (i < lines.length && row.test(lines[i])) { rows.push(cells(lines[i])); i++; }
+      out.push('<table><thead><tr>' + head.map(c => '<th>' + c + '</th>').join('') + '</tr></thead><tbody>' +
+               rows.map(r => '<tr>' + r.map(c => '<td>' + c + '</td>').join('') + '</tr>').join('') + '</tbody></table>');
+    } else if (bullet.test(l)) {
+      const items = [];
+      while (i < lines.length && bullet.test(lines[i])) { items.push('<li>' + inline(lines[i].replace(bullet, '')) + '</li>'); i++; }
+      out.push('<ul>' + items.join('') + '</ul>');
+    } else if (/^#{1,6} /.test(l)) { out.push('<h3>' + inline(l.replace(/^#{1,6} /, '')) + '</h3>'); i++; }
+    else if (l.trim() === '') { i++; }
+    else { out.push('<p>' + inline(l) + '</p>'); i++; }
+  }
+  return out.join('');
+}
+
+function renderAttachments() {
+  const box = $('attachments'); box.innerHTML = '';
+  if (sbom) { const c = document.createElement('span'); c.className = 'chip attached'; c.textContent = 'SBOM ' + sbom.id + ' (' + sbom.components + ' components) ✕'; c.style.cursor = 'pointer'; c.onclick = () => { sbom = null; renderAttachments(); }; box.appendChild(c); }
+  if (image) { const c = document.createElement('span'); c.className = 'chip attached'; c.innerHTML = '<img class="thumb" src="' + image.url + '">' + esc(image.name) + ' ✕'; c.style.cursor = 'pointer'; c.onclick = () => { image = null; renderAttachments(); }; box.appendChild(c); }
+}
+
+async function attach(file) {
+  const status = $('status');
+  try {
+    if (file.type.startsWith('image/')) {
+      const url = await new Promise((ok, fail) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = fail; r.readAsDataURL(file); });
+      image = { data: url.substring(url.indexOf(',') + 1), type: file.type, name: file.name, url };
+      if (!$('question').value.trim()) { $('question').value = 'Look at this screenshot and check the dependencies you can see in it.'; }
+    } else if (file.name.toLowerCase().endsWith('.json')) {
+      status.textContent = 'Uploading SBOM …';
+      const response = await fetch('/api/sbom', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: await file.text() });
+      const body = await response.json();
+      if (!response.ok) { throw new Error(body.error || ('HTTP ' + response.status)); }
+      sbom = { id: body.id, components: body.components };
+      if (!$('question').value.trim()) { $('question').value = 'Audit this SBOM and tell me the three most urgent upgrades.'; }
+    } else {
+      const text = await file.text();
+      if (text.length > 30000) { throw new Error('the file is too large to paste (' + text.length + ' characters). Create an SBOM for the whole project instead.'); }
+      const name = file.name.toLowerCase();
+      const kind = /\.(gradle|kts)$/.test(name) ? 'Gradle build file' : /\.toml$/.test(name) ? 'Gradle version catalog' : name.endsWith('.xml') ? 'Maven pom.xml' : 'file';
+      const hint = 'Check the dependencies in this ' + kind + '. Use only the versions that are written in it; if a version comes from a variable, a property or a version catalog that is not shown, say so instead of guessing.';
+      const current = $('question').value.trim();
+      $('question').value = (current ? current : hint) + '\n\n--- ' + file.name + ' ---\n' + text;
+    }
+    status.textContent = '';
+  } catch (e) { status.textContent = 'Could not attach ' + file.name + ': ' + e.message; }
+  renderAttachments();
+}
+
+let phase = '';
+
+async function ask() {
+  let question = $('question').value.trim();
+  if (!question) { return; }
+  if (sbom) { question = 'SBOM id: ' + sbom.id + '. ' + question; }
+  const body = { question };
+  if (image) { body.image = image.data; body.mediaType = image.type; }
+  $('ask').disabled = true;
+  const started = Date.now();
+  phase = 'Sending …';
+  timer = setInterval(() => { $('status').textContent = phase + ' ' + Math.round((Date.now() - started) / 1000) + ' s'; }, 500);
+  $('result').hidden = false;
+  $('answer').innerHTML = '<p class="meta">Working … the tool calls appear below as the model makes them.</p>';
+  $('meta').textContent = '';
+  $('mode').textContent = '';
+  $('calls').innerHTML = '';
+  try {
+    let seen = 0;
+    try {
+      seen = await askStream(body, started);
+    } catch (e) {
+      if (seen > 0 || streamStarted) { throw e; }
+      // streaming is not available (for example an older server or a proxy): use the plain endpoint
+      phase = 'Waiting for the model …';
+      const response = await fetch('/api/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const answer = await response.json();
+      show(response.ok ? answer : { answer: 'Error: ' + (answer.error || 'HTTP ' + response.status), toolCalls: [], rounds: 0 }, Date.now() - started, false);
+    }
+  } catch (e) {
+    show({ answer: 'Error: ' + e.message, toolCalls: [], rounds: 0 }, Date.now() - started, true);
+  } finally {
+    clearInterval(timer); $('status').textContent = ''; $('ask').disabled = false;
+  }
+}
+
+let streamStarted = false;
+let pendingRow = null;
+
+async function askStream(body, started) {
+  streamStarted = false; pendingRow = null;
+  const response = await fetch('/api/ask/stream', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'text/event-stream' }, body: JSON.stringify(body) });
+  if (!response.ok || !response.body) { throw new Error('HTTP ' + response.status); }
+  const reader = response.body.getReader(), decoder = new TextDecoder();
+  let buffer = '', events = 0, finished = false;
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) { break; }
+    streamStarted = true;
+    buffer += decoder.decode(value, { stream: true }).replace(/\r\n/g, '\n');
+    let end;
+    while ((end = buffer.indexOf('\n\n')) >= 0) {
+      const raw = buffer.slice(0, end); buffer = buffer.slice(end + 2);
+      let name = 'message'; const data = [];
+      raw.split('\n').forEach(line => {
+        if (line.startsWith('event:')) { name = line.slice(6).trim(); }
+        else if (line.startsWith('data:')) { data.push(line.slice(5).replace(/^ /, '')); }
+      });
+      if (!data.length) { continue; }
+      events++;
+      if (handleEvent(name, JSON.parse(data.join('\n')), started)) { finished = true; }
+    }
+  }
+  if (!finished) { throw new Error('The connection closed before the answer arrived.'); }
+  return events;
+}
+
+// returns true for the last event of a run
+function handleEvent(name, data, started) {
+  if (name === 'mode') {
+    $('mode').textContent = data.label;
+  } else if (name === 'model') {
+    phase = 'Model request ' + data.round + ' …';
+  } else if (name === 'toolcall') {
+    phase = 'Running ' + data.name + ' …';
+    const details = document.createElement('details');
+    details.open = true;
+    details.dataset.start = Date.now();
+    const args = JSON.stringify(data.arguments);
+    details.innerHTML = '<summary><span class="spin">⏳</span> <strong>' + esc(data.name) + '</strong> <code>' + esc(args.length > 90 ? args.slice(0, 90) + '…' : args) + '</code></summary><pre></pre>';
+    $('calls').appendChild(details);
+    pendingRow = details;
+  } else if (name === 'toolresult') {
+    if (pendingRow) {
+      const ms = Date.now() - Number(pendingRow.dataset.start);
+      const summary = pendingRow.querySelector('summary');
+      summary.querySelector('.spin').outerHTML = '<span class="' + (data.isError ? 'bad' : 'ok') + '">' + (data.isError ? 'error' : 'ok') + '</span>';
+      summary.insertAdjacentHTML('beforeend', ' <span class="meta">' + ms + ' ms</span>');
+      pendingRow.querySelector('pre').textContent = data.result;
+      pendingRow.open = false;
+      pendingRow = null;
+    }
+    phase = 'Model request …';
+  } else if (name === 'answer') {
+    show(data, Date.now() - started, false);
+    return true;
+  } else if (name === 'error') {
+    show({ answer: 'Error: ' + data.error, toolCalls: [], rounds: 0 }, Date.now() - started, true);
+    return true;
+  }
+  return false;
+}
+
+// renderCalls: true when the tool call rows were not built live
+function show(answer, ms, renderCalls) {
+  $('result').hidden = false;
+  if (answer.mode && !$('mode').textContent) { $('mode').textContent = answer.mode === 'spec' ? 'Agent: Jakarta Agentic AI (@Agent, 1.0.0-M1 draft)' : 'Agent: native tool calling'; }
+  $('answer').innerHTML = md(answer.answer || '(no answer)');
+  const calls = answer.toolCalls || [];
+  $('meta').textContent = (ms / 1000).toFixed(1) + ' s · ' + answer.rounds + ' model request' + (answer.rounds === 1 ? '' : 's') + ' · ' + calls.length + ' MCP tool call' + (calls.length === 1 ? '' : 's') + (answer.truncated ? ' · stopped at the round limit' : '');
+  if (renderCalls === false && $('calls').children.length > 0) { return; }
+  $('calls').innerHTML = calls.map(c => {
+    const args = JSON.stringify(c.arguments);
+    return '<details><summary><strong>' + esc(c.name) + '</strong> <code>' + esc(args.length > 90 ? args.slice(0, 90) + '…' : args) + '</code> <span class="' + (c.isError ? 'bad' : 'ok') + '">' + (c.isError ? 'error' : 'ok') + '</span></summary><pre>' + esc(c.result) + '</pre></details>';
+  }).join('');
+}
+
+$('ask').onclick = ask;
+$('question').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { ask(); } });
+$('file').onchange = e => { if (e.target.files[0]) { attach(e.target.files[0]); e.target.value = ''; } };
+document.querySelectorAll('.chip[data-q]').forEach(c => c.onclick = () => { $('question').value = c.dataset.q; });
+const drop = $('drop');
+['dragenter', 'dragover'].forEach(n => drop.addEventListener(n, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(n => drop.addEventListener(n, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => { if (e.dataTransfer.files[0]) { attach(e.dataTransfer.files[0]); } });
+</script>
+</body>
+</html>
